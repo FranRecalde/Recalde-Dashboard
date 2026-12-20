@@ -1,0 +1,203 @@
+/* Recalde's Dashboard styles. Sized for a 1080p TV; scales by screen height. */
+:root {
+  --bg: linear-gradient(160deg, #0d1b2e 0%, #13304a 55%, #1c3d2e 100%);
+  --tile: rgba(10, 22, 38, 0.78);
+  --tile-border: rgba(255, 255, 255, 0.12);
+  --text: #f4f7fb;
+  --muted: #a9bad0;
+  --accent: #ffd166;
+  --accent2: #7fd1ff;
+  --good: #7bd389;
+  --focus: #ffd166;
+  --head-font: Georgia, 'Times New Roman', serif;
+  --body-font: 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
+  --radius: 1.1rem;
+}
+/* ---------- themes (original designs, inspired by family interests) ---------- */
+.theme-snow { --bg: linear-gradient(165deg, #0b1626 0%, #173a5c 50%, #1e4a3a 100%); --accent: #ffd166; --accent2: #9fdcff; --logo: '🏮'; }
+.theme-castle { --bg: radial-gradient(ellipse at top, #3a1f4f 0%, #1a0f24 60%, #0e0812 100%); --tile: rgba(28, 14, 36, 0.82); --accent: #f2c14e; --accent2: #e08b5d; --focus: #f2c14e; --muted: #c6b3d6; }
+.theme-scroll { --bg: linear-gradient(160deg, #e9dcc0 0%, #d9c39b 100%); --tile: rgba(255, 249, 235, 0.88); --tile-border: rgba(90, 60, 20, 0.25); --text: #3b2a16; --muted: #7a6142; --accent: #a4452c; --accent2: #2f6b6b; --good: #3f7d3a; --focus: #a4452c; }
+.theme-roast { --bg: linear-gradient(160deg, #fff4e6 0%, #ffe0c2 100%); --tile: rgba(255, 255, 255, 0.9); --tile-border: rgba(150, 70, 20, 0.2); --text: #3a2418; --muted: #8a5a3c; --accent: #d9480f; --accent2: #2b8a3e; --good: #2b8a3e; --focus: #d9480f; --head-font: 'Trebuchet MS', var(--body-font); }
+.theme-games { --bg: radial-gradient(ellipse at center, #1f6b45 0%, #0f3d27 100%); --tile: rgba(8, 36, 22, 0.8); --accent: #ff6b6b; --accent2: #ffe066; --good: #69db7c; --focus: #ffe066; --muted: #b5d9c4; --head-font: 'Trebuchet MS', var(--body-font); }
+.theme-sunrise { --bg: linear-gradient(170deg, #ffd8a8 0%, #fcc2d7 45%, #a5d8ff 100%); --tile: rgba(255, 255, 255, 0.82); --tile-border: rgba(80, 60, 120, 0.18); --text: #2c2445; --muted: #6a5f8a; --accent: #c2255c; --accent2: #1971c2; --good: #2f9e44; --focus: #c2255c; }
+
+* { box-sizing: border-box; }
+html { font-size: 1.85vh; }
+@media (max-aspect-ratio: 4/3) { html { font-size: 16px; } }
+body { margin: 0; min-height: 100vh; background: var(--bg); background-attachment: fixed; color: var(--text); font-family: var(--body-font); overflow: hidden; }
+h1, h2, h3 { font-family: var(--head-font); margin: 0; font-weight: 700; }
+button { font: inherit; color: inherit; }
+
+#app { height: 100vh; display: flex; flex-direction: column; padding: 1rem 1.4rem 0.8rem; gap: 0.8rem; position: relative; z-index: 1; }
+
+/* ---------- top bar ---------- */
+.topbar { display: flex; align-items: center; gap: 1.4rem; }
+.brand { display: flex; align-items: center; gap: 0.8rem; flex: 1; min-width: 0; }
+.brand .logo { font-size: 3rem; line-height: 1; }
+.brand h1 { font-size: 2.1rem; color: var(--accent); letter-spacing: 0.02em; }
+.brand p { margin: 0.15rem 0 0; color: var(--muted); font-size: 1.05rem; }
+.now-weather { display: flex; align-items: center; gap: 0.7rem; background: var(--tile); border: 1px solid var(--tile-border); border-radius: var(--radius); padding: 0.4rem 1rem; }
+.now-weather .big { font-size: 2.6rem; }
+.now-weather .temp { font-size: 2.2rem; font-weight: 700; }
+.now-weather .desc { color: var(--muted); font-size: 0.95rem; line-height: 1.3; }
+.clock { text-align: right; }
+.clock .time { font-size: 3.6rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.clock .date { color: var(--muted); font-size: 1.1rem; margin-top: 0.2rem; }
+
+/* ---------- grid of tiles ---------- */
+.grid { flex: 1; min-height: 0; display: grid; gap: 0.8rem;
+  grid-template-columns: 1.15fr 1fr 1fr 1fr; grid-template-rows: 1fr 1fr 0.95fr;
+  grid-template-areas: "today verse chores memes" "today week chores memes" "coming corner msgs msgs"; }
+.tile { background: var(--tile); border: 1px solid var(--tile-border); border-radius: var(--radius); padding: 0.8rem 1rem; display: flex; flex-direction: column; min-height: 0; overflow: hidden; position: relative; }
+.tile > h2 { font-size: 1.25rem; color: var(--accent); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
+.tile > h2 .sub { margin-left: auto; font-family: var(--body-font); font-size: 0.85rem; color: var(--muted); font-weight: 400; }
+.scroll { overflow: hidden; min-height: 0; flex: 1; }
+.t-today { grid-area: today; } .t-coming { grid-area: coming; } .t-verse { grid-area: verse; } .t-week { grid-area: week; }
+.t-corner { grid-area: corner; } .t-chores { grid-area: chores; } .t-memes { grid-area: memes; } .t-msgs { grid-area: msgs; }
+
+/* focus: big and obvious for the TV remote */
+.focusable { cursor: pointer; outline: none; transition: transform 0.12s ease, box-shadow 0.12s ease; }
+.focusable:focus, .focusable.kbd-focus { box-shadow: 0 0 0 0.25rem var(--focus), 0 0 1.4rem var(--focus); position: relative; z-index: 5; }
+.tile.focusable:focus { transform: scale(1.015); }
+button.focusable:focus { transform: scale(1.05); }
+
+/* calendar chips */
+.chips { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+.chip { border: 2px solid var(--c, var(--accent)); background: transparent; border-radius: 99px; padding: 0.15rem 0.8rem; font-size: 0.9rem; }
+.chip.on { background: var(--c, var(--accent)); color: #111; font-weight: 700; }
+
+/* event rows */
+.ev { display: flex; gap: 0.7rem; align-items: flex-start; padding: 0.35rem 0; border-bottom: 1px solid var(--tile-border); }
+.ev:last-child { border-bottom: 0; }
+.ev .when { min-width: 4.6rem; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 0.95rem; padding-top: 0.1rem; }
+.ev .bar { width: 0.35rem; align-self: stretch; border-radius: 3px; background: var(--c, var(--accent)); }
+.ev .what { flex: 1; font-size: 1.05rem; line-height: 1.25; }
+.ev .who { color: var(--muted); font-size: 0.85rem; }
+.ev.past { opacity: 0.45; }
+.ev.nowish .what { color: var(--accent); font-weight: 700; }
+.day-head { font-weight: 700; color: var(--accent2); font-size: 0.95rem; margin: 0.4rem 0 0.1rem; }
+.empty { color: var(--muted); font-style: italic; padding: 0.4rem 0; }
+
+/* verse */
+.t-verse .verse-text { font-family: var(--head-font); font-size: 1.3rem; line-height: 1.4; flex: 1; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; }
+.t-verse .verse-ref { color: var(--accent2); font-weight: 700; margin-top: 0.4rem; }
+.hint { color: var(--muted); font-size: 0.8rem; }
+
+/* week weather */
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.3rem; flex: 1; align-items: stretch; }
+.wday { text-align: center; border-radius: 0.7rem; padding: 0.3rem 0.1rem; display: flex; flex-direction: column; justify-content: space-between; }
+.wday.today { background: rgba(255, 255, 255, 0.08); outline: 2px solid var(--accent); }
+.wday .n { font-weight: 700; font-size: 0.95rem; }
+.wday .i { font-size: 2rem; line-height: 1.2; }
+.wday .hi { font-weight: 700; font-size: 1.1rem; }
+.wday .lo { color: var(--muted); font-size: 0.9rem; }
+.wday .rain { color: var(--accent2); font-size: 0.8rem; }
+
+/* family corner */
+.corner-row { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.3rem 0; }
+.corner-row .ic { font-size: 1.6rem; line-height: 1; }
+.corner-row .lab { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.corner-row .val { font-size: 1.02rem; line-height: 1.25; }
+.otd { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* chores */
+.chore-group { margin-bottom: 0.45rem; }
+.chore-group .gname { display: flex; align-items: center; gap: 0.4rem; font-weight: 700; color: var(--c); font-size: 1rem; }
+.chore-group .gname .stars { margin-left: auto; color: var(--accent); font-weight: 400; font-size: 0.9rem; }
+.chore { display: flex; align-items: center; gap: 0.6rem; width: 100%; text-align: left; background: transparent; border: 0; border-radius: 0.6rem; padding: 0.22rem 0.4rem; font-size: 1.02rem; }
+.chore .box { width: 1.3rem; height: 1.3rem; border-radius: 0.35rem; border: 2px solid var(--muted); display: inline-flex; align-items: center; justify-content: center; font-size: 0.9rem; flex: none; }
+.chore.done .box { background: var(--good); border-color: var(--good); color: #082; }
+.chore.done .txt { text-decoration: line-through; opacity: 0.6; }
+
+/* memes tile */
+.t-memes .stage { flex: 1; min-height: 0; border-radius: 0.8rem; overflow: hidden; background: #0006; display: flex; align-items: center; justify-content: center; position: relative; }
+.t-memes .stage img { width: 100%; height: 100%; object-fit: contain; }
+.t-memes .stage .linkcard { text-align: center; padding: 1rem; }
+.t-memes .stage .linkcard .big { font-size: 4rem; }
+.t-memes .cap { margin-top: 0.45rem; font-size: 1rem; }
+.t-memes .cap .who { color: var(--muted); font-size: 0.85rem; }
+
+/* messages */
+.msgs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; flex: 1; min-height: 0; }
+.note { border-radius: 0.8rem; padding: 0.6rem 0.8rem; background: rgba(255, 255, 255, 0.07); border-left: 0.35rem solid var(--c, var(--accent)); overflow: hidden; display: flex; flex-direction: column; }
+.note .t { font-size: 1.05rem; line-height: 1.3; flex: 1; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; }
+.note .by { color: var(--muted); font-size: 0.8rem; margin-top: 0.3rem; }
+
+/* bottom bar */
+.bottombar { display: flex; gap: 0.7rem; align-items: center; }
+.btn { background: var(--tile); border: 1px solid var(--tile-border); border-radius: 99px; padding: 0.45rem 1.1rem; font-size: 1rem; white-space: nowrap; }
+.btn.primary { background: var(--accent); color: #111; border-color: transparent; font-weight: 700; }
+.bottombar .spacer { flex: 1; }
+.bottombar .status { color: var(--muted); font-size: 0.85rem; }
+.demo-badge { background: #e8590c; color: #fff; border-radius: 99px; padding: 0.2rem 0.8rem; font-size: 0.85rem; font-weight: 700; }
+
+/* ---------- overlays ---------- */
+#overlay { position: fixed; inset: 0; z-index: 50; background: #0b1220; color: #f4f7fb; display: flex; flex-direction: column; padding: 1.2rem 1.6rem; }
+#overlay[hidden] { display: none; }
+#overlay .ov-head { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.8rem; }
+#overlay .ov-head h2 { font-size: 1.8rem; color: var(--accent); flex: 1; }
+#overlay .btn { background: #ffffff1a; border-color: #ffffff33; color: #fff; }
+#overlay .btn.primary { background: var(--accent); color: #111; }
+#overlay .btn.on { background: var(--accent); color: #111; font-weight: 700; }
+
+.stream { flex: 1; display: flex; gap: 1.2rem; min-height: 0; }
+.stream .viewer { flex: 1; background: #000; border-radius: 1rem; overflow: hidden; display: flex; align-items: center; justify-content: center; position: relative; }
+.stream .viewer img, .stream .viewer video { max-width: 100%; max-height: 100%; }
+.stream .viewer iframe { width: 100%; height: 100%; border: 0; background: #000; }
+.stream .side { width: 24rem; display: flex; flex-direction: column; gap: 0.8rem; }
+.stream .side .cap { font-size: 1.5rem; line-height: 1.3; font-family: var(--head-font); }
+.stream .side .meta { color: #bbb; }
+.stream .reacts { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.stream .nav { display: flex; gap: 0.6rem; }
+.stream .counter { color: #bbb; }
+.linkfallback { text-align: center; padding: 2rem; max-width: 40rem; }
+.linkfallback .big { font-size: 6rem; }
+.linkfallback .url { word-break: break-all; color: #9fdcff; margin-top: 1rem; }
+
+.bible { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.bookgrid { display: grid; grid-template-columns: repeat(9, 1fr); gap: 0.4rem; overflow: hidden; }
+.bookgrid .btn { border-radius: 0.6rem; padding: 0.4rem 0.3rem; font-size: 1rem; overflow: hidden; text-overflow: ellipsis; }
+.bookgrid .sep { grid-column: 1 / -1; color: var(--accent); font-family: var(--head-font); margin-top: 0.3rem; }
+.chapgrid { display: grid; grid-template-columns: repeat(15, 1fr); gap: 0.4rem; }
+.readtext { flex: 1; overflow-y: auto; font-family: Georgia, serif; font-size: 1.6rem; line-height: 1.6; padding: 0.5rem 3rem; max-width: 70rem; margin: 0 auto; border-radius: 1rem; scroll-behavior: smooth; }
+.readtext sup { color: var(--accent); font-size: 0.8rem; margin-right: 0.2rem; font-family: var(--body-font); }
+.readtext:focus { box-shadow: inset 0 0 0 0.2rem var(--focus); outline: none; }
+
+.settings { display: flex; flex-direction: column; gap: 1rem; overflow: hidden; }
+.settings .row { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+.settings .row > .lab { width: 12rem; color: #bbb; }
+.setup-box { margin: auto; max-width: 46rem; text-align: center; display: flex; flex-direction: column; gap: 1rem; }
+.setup-box input { font-size: 2rem; padding: 0.5rem 1rem; border-radius: 0.8rem; border: 2px solid var(--accent); text-align: center; background: #111; color: #fff; }
+
+#toast { position: fixed; bottom: 4rem; left: 50%; transform: translateX(-50%); background: #000d; color: #fff; padding: 0.6rem 1.4rem; border-radius: 99px; z-index: 60; font-size: 1.1rem; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+#toast.show { opacity: 1; }
+
+/* night dim to rest the screen */
+#dim { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 40; transition: opacity 2s; }
+body.night #dim { opacity: 0.72; }
+
+/* light snowfall for the snow theme (cheap CSS only) */
+.snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; display: none; }
+.theme-snow .snow { display: block; }
+.snow i { position: absolute; top: -2rem; color: #fff; opacity: 0.5; font-style: normal; animation: fall linear infinite; }
+@keyframes fall { to { transform: translateY(110vh) translateX(3rem); } }
+
+/* phone / narrow screens: stack everything */
+@media (max-width: 900px) {
+  body { overflow: auto; }
+  #app { height: auto; }
+  .topbar { flex-wrap: wrap; }
+  .brand { flex-basis: 100%; }
+  .brand h1 { font-size: 1.6rem; }
+  .clock { text-align: left; }
+  .grid { display: flex; flex-direction: column; }
+  .tile { min-height: 14rem; }
+  .t-today { min-height: 22rem; }
+  .msgs { grid-template-columns: 1fr; }
+  .bottombar { flex-wrap: wrap; }
+  .stream { flex-direction: column; }
+  .stream .side { width: auto; }
+  .bookgrid { grid-template-columns: repeat(3, 1fr); overflow: auto; }
+  .chapgrid { grid-template-columns: repeat(6, 1fr); }
+  .readtext { padding: 0.5rem; font-size: 1.2rem; }
+}

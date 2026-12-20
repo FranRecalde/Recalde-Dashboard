@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recalde's Dashboard</title>
+<meta name="theme-color" content="#173a5c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-snow">
+<div class="snow" id="snow"></div>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" id="logo">🏮</span>
+      <div><h1>Recalde's Dashboard</h1><p id="greeting">Welcome home</p></div>
+    </div>
+    <div class="now-weather" id="nowWeather"><span class="big">⏳</span><div class="desc">Loading weather…</div></div>
+    <div class="clock"><div class="time" id="time">--:--</div><div class="date" id="date"></div></div>
+  </header>
+
+  <main class="grid">
+    <section class="tile t-today">
+      <h2>📅 Today <span class="sub" id="todaySub"></span></h2>
+      <div class="chips" id="calChips"></div>
+      <div class="scroll" id="todayList"></div>
+    </section>
+    <section class="tile t-coming">
+      <h2>🗓️ Coming up</h2>
+      <div class="scroll" id="comingList"></div>
+    </section>
+    <section class="tile t-verse focusable" id="tileVerse" tabindex="0" data-action="bible-today">
+      <h2>✝️ Verse of the day <span class="sub">Press OK to read</span></h2>
+      <div class="verse-text" id="verseText">Loading…</div>
+      <div class="verse-ref" id="verseRef"></div>
+    </section>
+    <section class="tile t-week">
+      <h2>🌦️ This week in <span id="placeName">Bradford</span></h2>
+      <div class="week" id="weekWeather"></div>
+    </section>
+    <section class="tile t-corner">
+      <h2>🍽️ Family corner</h2>
+      <div class="scroll" id="corner"></div>
+    </section>
+    <section class="tile t-chores">
+      <h2>✅ Chores today <span class="sub" id="choreSub"></span></h2>
+      <div class="scroll" id="choreList"></div>
+    </section>
+    <section class="tile t-memes focusable" id="tileMemes" tabindex="0" data-action="stream">
+      <h2>😂 Meme stream <span class="sub" id="memeSub"></span></h2>
+      <div class="stage" id="memeStage"></div>
+      <div class="cap" id="memeCap"></div>
+    </section>
+    <section class="tile t-msgs">
+      <h2>💬 Message board</h2>
+      <div class="msgs" id="msgList"></div>
+    </section>
+  </main>
+
+  <footer class="bottombar">
+    <button class="btn primary focusable" data-action="stream">😂 Memes</button>
+    <button class="btn focusable" data-action="bible">📖 Bible</button>
+    <button class="btn focusable" data-action="theme">🎨 Theme</button>
+    <button class="btn focusable" data-action="settings">⚙️ Settings</button>
+    <button class="btn focusable" data-action="refresh">🔄 Refresh</button>
+    <span class="spacer"></span>
+    <span id="demoBadge"></span>
+    <span class="status" id="status"></span>
+  </footer>
+</div>
+<div id="overlay" hidden></div>
+<div id="dim"></div>
+<div id="toast"></div>
+
+<script src="config.js"></script>
+<script src="shared.js"></script>
+<script src="bible.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
