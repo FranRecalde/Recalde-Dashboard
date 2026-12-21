@@ -143,7 +143,7 @@ button.focusable:focus { transform: scale(1.05); }
 .stream { flex: 1; display: flex; gap: 1.2rem; min-height: 0; }
 .stream .viewer { flex: 1; background: #000; border-radius: 1rem; overflow: hidden; display: flex; align-items: center; justify-content: center; position: relative; }
 .stream .viewer img, .stream .viewer video { max-width: 100%; max-height: 100%; }
-.stream .viewer iframe { width: 100%; height: 100%; border: 0; background: #000; flex: none; }
+.stream .viewer iframe { width: 100%; height: 100%; border: 0; background: transparent; flex: none; }
 .stream .side { width: 24rem; display: flex; flex-direction: column; gap: 0.8rem; }
 .stream .side .cap { font-size: 1.5rem; line-height: 1.3; font-family: var(--head-font); }
 .stream .side .meta { color: #bbb; }
@@ -201,3 +201,9 @@ body.night #dim { opacity: 0.72; }
   .chapgrid { grid-template-columns: repeat(6, 1fr); }
   .readtext { padding: 0.5rem; font-size: 1.2rem; }
 }
+
+/* While a video overlay is open, remove layers that can hide hardware video on Fire TV */
+body.ov-open .snow, body.ov-open #dim, body.ov-open #app { display: none; }
+body.ov-open { background: #000; }
+body.ov-open #overlay { background: #000; }
+body.ov-open .stream .viewer { background: transparent; }

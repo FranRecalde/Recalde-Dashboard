@@ -299,7 +299,7 @@
   function pushView(render) {
     views.push(render);
     try { history.pushState({ rd: views.length }, ''); } catch (e) { }
-    ov().hidden = false; document.body.classList.remove('night'); render();
+    ov().hidden = false; document.body.classList.remove('night'); document.body.classList.add('ov-open'); render();
   }
   function replaceView(render) { views[views.length - 1] = render; render(); }
   function closeAll() { var n = views.length; if (n) history.go(-n); }
@@ -308,7 +308,7 @@
     var n = (e.state && e.state.rd) || 0;
     while (views.length > n) views.pop();
     if (views.length) views[views.length - 1]();
-    else { ov().hidden = true; ov().innerHTML = ''; focusFirst(); }
+    else { ov().hidden = true; ov().innerHTML = ''; document.body.classList.remove('ov-open'); focusFirst(); }
   });
   function head(title, extra) {
     return '<div class="ov-head"><h2>' + title + '</h2>' + (extra || '') + '<button class="btn focusable" data-action="back">◀ Back</button><button class="btn focusable" data-action="close">✕ Close</button></div>';
