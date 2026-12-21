@@ -1,6 +1,6 @@
 /* Service worker: keeps the app loading if the Wi-Fi blips, and receives
    photos/videos shared from other Android apps (share target). */
-var CACHE = 'rd-v2';
+var CACHE = 'rd-v3';
 var SHELL = ['./', 'index.html', 'post.html', 'style.css', 'config.js', 'shared.js', 'bible.js', 'app.js', 'post.js', 'icon.svg', 'manifest.webmanifest'];
 
 self.addEventListener('install', function (e) {
@@ -28,7 +28,7 @@ self.addEventListener('fetch', function (e) {
   }
   // Same-origin files: network first, fall back to cache when offline.
   if (e.request.method === 'GET' && url.origin === location.origin) {
-    e.respondWith(fetch(e.request).then(function (r) {
+    e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(function (r) {
       var copy = r.clone(); caches.open(CACHE).then(function (c) { c.put(e.request, copy); }); return r;
     }).catch(function () { return caches.match(e.request, { ignoreSearch: true }); }));
   }

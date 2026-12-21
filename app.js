@@ -456,7 +456,7 @@
     if (a === 'bible-today') return openBible(todaysRef());
     if (a === 'settings') return openSettings();
     if (a === 'theme') return openSettings(true);
-    if (a === 'refresh') { toast('Refreshing…'); setTimeout(function () { location.reload(); }, 300); return; }
+    if (a === 'refresh') { toast('Refreshing…'); fetch('index.html', { cache: 'reload' }).catch(function () { }).then(function () { location.reload(); }); return; }
     if (a === 'back') return back();
     if (a === 'close') return closeAll();
     if (a === 'next' && S.streamCtl) return S.streamCtl.next();
@@ -554,6 +554,14 @@
   setInterval(function () { S.memeIdx++; S.otdIdx++; if (!views.length) { renderMemeTile(); renderCorner(); } }, 15000);
   // Reload the page every 6 hours to keep the old TV stick fresh (only when nothing is open).
   setInterval(function () { if (!views.length) location.reload(); }, 6 * 3600 * 1000);
+  // Check every 10 minutes for a new version of the dashboard and reload when idle.
+  var myVer = (document.querySelector('script[src^="app.js"]').getAttribute('src').split('v=')[1] || '');
+  setInterval(function () {
+    if (views.length) return;
+    fetch('index.html', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+      var m = t.match(/app\.js\?v=([\w.]+)/); if (m && m[1] !== myVer) location.reload();
+    }).catch(function () { });
+  }, 10 * 60 * 1000);
   if (!RD.isDemo() && !RD.code()) setTimeout(showSetup, 300);
   setTimeout(focusFirst, 200);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () { });
