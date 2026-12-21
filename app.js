@@ -324,7 +324,7 @@
       else if (m.kind === 'video') body = m.fileId ? '<iframe src="' + esc(RD.drivePreview(m.fileId)) + '" allow="autoplay; fullscreen"></iframe>' : '<video src="' + esc(m.url) + '" controls autoplay playsinline></video>';
       else if (li.image) body = '<img src="' + esc(li.image) + '" alt="">';
       else if (li.video) body = '<video src="' + esc(li.video) + '" controls autoplay playsinline></video>';
-      else if (li.embed) body = '<iframe src="' + esc(li.embed) + '" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>';
+      else if (li.embed || li.embedFn) body = '<iframe data-embed="1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>';
       else body = '<div class="linkfallback"><div class="big">' + li.icon + '</div><div>This link can\'t play on the TV.<br>Open it on your phone:</div><div class="url">' + esc(m.url) + '</div></div>';
       var r = m.reactions || {};
       ov().innerHTML = head('😂 Meme stream') + '<div class="stream"><div class="viewer">' + body + '</div><div class="side">' +
@@ -333,6 +333,15 @@
         '<div class="nav"><button class="btn focusable" data-action="prev">⏮ Previous</button><button class="btn primary focusable" data-action="next">Next ⏭</button></div>' +
         '<div class="reacts">' + ['😂', '❤️', '🙏', '👍', '🤯'].map(function (e) { return '<button class="btn focusable" data-react="' + e + '">' + e + ' ' + (r[e] || '') + '</button>'; }).join('') + '</div>' +
         '<div class="hint">Tip: ⏪ ⏩ or ▶ on the remote also change memes. RETURN goes back.</div></div></div>';
+      var fr = ov().querySelector('iframe[data-embed]');
+      if (fr) {
+        // Size the player to the video's shape so reels are not cut off.
+        var vw = ov().querySelector('.viewer'), H = vw.clientHeight, W = vw.clientWidth, w, h;
+        if (li.portrait) { h = H; w = Math.round(H * 9 / 16); if (w > W) { w = W; h = Math.round(W * 16 / 9); } }
+        else { w = W; h = Math.round(W * 9 / 16); if (h > H) { h = H; w = Math.round(H * 16 / 9); } }
+        fr.style.width = w + 'px'; fr.style.height = h + 'px';
+        fr.src = li.embedFn ? li.embedFn(w, h) : li.embed;
+      }
       var f = ov().querySelector(focusSel || '[data-action="next"]'); if (f) f.focus();
       S.streamCtl = {
         next: function () { idx = (idx + 1) % list.length; render(); },

@@ -82,13 +82,15 @@
   RD.linkInfo = function (url) {
     url = url || ''; var m;
     if ((m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/)))
-      return { site: 'YouTube', icon: '▶️', embed: 'https://www.youtube.com/embed/' + m[1] + '?autoplay=1&rel=0', thumb: 'https://i.ytimg.com/vi/' + m[1] + '/hqdefault.jpg' };
-    if (/facebook\.com|fb\.watch/.test(url))
-      return { site: 'Facebook', icon: '📘', embed: 'https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(url) + '&show_text=false&autoplay=true&width=560' };
+      return { site: 'YouTube', icon: '▶️', portrait: /shorts\//.test(url), embed: 'https://www.youtube.com/embed/' + m[1] + '?autoplay=1&rel=0', thumb: 'https://i.ytimg.com/vi/' + m[1] + '/hqdefault.jpg' };
+    if (/facebook\.com|fb\.watch/.test(url)) {
+      var fbPortrait = !/\/watch|\/videos\//.test(url);
+      return { site: 'Facebook', icon: '📘', portrait: fbPortrait, embedFn: function (w, h) { return 'https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(url) + '&show_text=false&autoplay=true&width=' + w + '&height=' + h; } };
+    }
     if ((m = url.match(/instagram\.com\/(?:p|reel|reels)\/([\w-]+)/)))
-      return { site: 'Instagram', icon: '📸', embed: 'https://www.instagram.com/p/' + m[1] + '/embed' };
+      return { site: 'Instagram', icon: '📸', portrait: true, embed: 'https://www.instagram.com/p/' + m[1] + '/embed' };
     if ((m = url.match(/tiktok\.com\/.*\/video\/(\d+)/)))
-      return { site: 'TikTok', icon: '🎵', embed: 'https://www.tiktok.com/embed/v2/' + m[1] };
+      return { site: 'TikTok', icon: '🎵', portrait: true, embed: 'https://www.tiktok.com/embed/v2/' + m[1] };
     if (/\.(jpe?g|png|gif|webp)(\?|$)/i.test(url)) return { site: 'Picture', icon: '🖼️', image: url };
     if (/\.(mp4|webm|mov)(\?|$)/i.test(url)) return { site: 'Video', icon: '🎬', video: url };
     return { site: 'Link', icon: '🔗' };
