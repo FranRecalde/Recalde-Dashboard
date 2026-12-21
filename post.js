@@ -74,12 +74,13 @@
       busy(btn, true, 'Uploading…');
       RD.fileToPayload(f, 1600).then(function (p) {
         return RD.send('upload', { name: p.name, mime: p.mime, data: p.data, caption: cap, who: S.me });
-      }).then(function () { busy(btn, false); toast('✅ Shared to the meme stream!'); reset(); })
+      }).then(function () { busy(btn, false); toast('📱 Short Meme shared: phones only'); reset(); })
         .catch(function (e) { busy(btn, false); toast('⚠️ Upload failed: ' + e.message); });
       return;
     }
     if (!/^https?:\/\//.test(url)) { toast('Paste a link or pick a photo first.'); return; }
-    add(btn, { type: 'meme', kind: 'link', url: url, caption: cap, who: S.me }, reset);
+    var tube = RD.linkInfo(url).site === 'YouTube';
+    add(btn, { type: 'meme', kind: 'link', url: url, caption: cap, who: S.me }, function () { reset(); setTimeout(function () { toast(tube ? '▶️ Tube Meme: showing on the TV and phones' : '📱 Short Meme: phones only (not YouTube)'); }, 1200); });
   });
 
   // ---------- other forms ----------

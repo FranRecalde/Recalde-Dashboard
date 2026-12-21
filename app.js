@@ -20,6 +20,7 @@
     trans: RD.store.get('trans', 'web'),
     night: RD.store.get('night', true),
     safe: RD.store.get('safe', 2.5),
+    isTV: RD.store.get('isTV', /AFT|Fire ?TV|Fully|Android TV|SMART-TV|Tizen|Web0S/i.test(navigator.userAgent)),
     memeIdx: 0, otd: [], otdIdx: 0, verse: null, weather: null
   };
 
@@ -170,7 +171,11 @@
   }
 
   // ---------- memes ----------
-  function memes() { return items('meme').sort(function (a, b) { return a.created < b.created ? 1 : -1; }); }
+  // The TV shows only YouTube ("Tube Memes"). Phones show Tube Memes and Short Memes (photos, videos, other links).
+  function isTube(m) { return m.kind === 'link' && RD.linkInfo(m.url).site === 'YouTube'; }
+  function memes() { return items('meme').filter(function (m) { return !S.isTV || isTube(m); }).sort(function (a, b) { return a.created < b.created ? 1 : -1; }); }
+  function memeTitle() { return S.isTV ? 'Tube Memes' : 'Tube & Short Memes'; }
+  var YT = '<svg class="yt" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#e62117"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg>';
   function memeImage(m, w) {
     if (m.kind === 'image') return m.fileId ? RD.driveImg(m.fileId, w) : m.url;
     if (m.kind === 'link') { var li = RD.linkInfo(m.url); return li.image || li.thumb || null; }
@@ -178,8 +183,9 @@
   }
   function renderMemeTile() {
     var list = memes();
-    $('memeSub').textContent = list.length ? list.length + ' in the stream' : '';
-    if (!list.length) { $('memeStage').innerHTML = '<div class="linkcard"><div class="big">📱</div>Share a meme from your phone to start the stream!</div>'; $('memeCap').innerHTML = ''; return; }
+    $('memeTitle').textContent = memeTitle();
+    $('memeSub').textContent = list.length ? list.length + ' to watch' : '';
+    if (!list.length) { $('memeStage').innerHTML = '<div class="linkcard"><div class="big">📱</div>Share a YouTube link from your phone to start the Tube Memes!</div>'; $('memeCap').innerHTML = ''; return; }
     var m = list[S.memeIdx % Math.min(list.length, 12)], img = memeImage(m, 800), li = RD.linkInfo(m.url);
     $('memeStage').innerHTML = img ? '<img src="' + esc(img) + '" alt="">' :
       '<div class="linkcard"><div class="big">' + (m.kind === 'video' ? '🎬' : li.icon) + '</div>' + (m.kind === 'video' ? 'Video' : esc(li.site)) + ' · press OK to watch</div>';
@@ -316,7 +322,7 @@
 
   // Meme stream viewer
   function openStream(startIdx) {
-    var list = memes(); if (!list.length) { toast('No memes yet. Share one from your phone!'); return; }
+    var list = memes(); if (!list.length) { toast('No Tube Memes yet. Share a YouTube link from your phone!'); return; }
     var idx = startIdx || 0;
     function render(focusSel) {
       var m = list[idx], li = RD.linkInfo(m.url), body;
@@ -327,7 +333,7 @@
       else if (li.embed || li.embedFn) body = '<iframe data-embed="1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>';
       else body = '<div class="linkfallback"><div class="big">' + li.icon + '</div><div>This link can\'t play on the TV.<br>Open it on your phone:</div><div class="url">' + esc(m.url) + '</div></div>';
       var r = m.reactions || {};
-      ov().innerHTML = head('😂 Meme stream') + '<div class="stream"><div class="viewer">' + body + '</div><div class="side">' +
+      ov().innerHTML = head(YT + ' ' + memeTitle() + (isTube(m) ? '' : ' · Short meme')) + '<div class="stream"><div class="viewer">' + body + '</div><div class="side">' +
         '<div class="counter">' + (idx + 1) + ' of ' + list.length + '</div>' +
         '<div class="cap">' + esc(m.caption || '') + '</div><div class="meta">' + esc(RD.memberOf(members(), m.who).emoji) + ' Shared by ' + esc(m.who || 'someone') + ' · ' + RD.ago(m.created) + (m.kind === 'link' ? ' · ' + esc(li.site) : '') + '</div>' +
         '<div class="nav"><button class="btn focusable" data-action="prev">⏮ Previous</button><button class="btn primary focusable" data-action="next">Next ⏭</button></div>' +
@@ -425,6 +431,7 @@
         '<div class="row"><span class="lab">📅 Calendars</span>' + calendars().map(function (c) { return '<button class="btn focusable ' + (calOn(c.id) ? 'on' : '') + '" data-cal="' + esc(c.id) + '">' + esc(c.label) + (c.error ? ' ⚠️ ' + esc(c.error) : '') + '</button>'; }).join('') + '</div>' +
         '<div class="row"><span class="lab">📖 Bible version</span>' + B.translations.map(function (x) { return '<button class="btn focusable ' + (S.trans === x[0] ? 'on' : '') + '" data-trans="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
         '<div class="row"><span class="lab">🌙 Dim at night</span><button class="btn focusable ' + (S.night ? 'on' : '') + '" data-night="1">22:30 to 06:30 ' + (S.night ? 'ON' : 'OFF') + '</button></div>' +
+        '<div class="row"><span class="lab">📺 This screen is</span><button class="btn focusable ' + (S.isTV ? 'on' : '') + '" data-istv="1">The TV (Tube Memes only)</button><button class="btn focusable ' + (!S.isTV ? 'on' : '') + '" data-istv="0">A phone or computer (all memes)</button></div>' +
         '<div class="row"><span class="lab">📐 Screen edges</span>' + [[0, 'None'], [1.5, 'Small'], [2.5, 'Medium'], [4, 'Large'], [5.5, 'Extra large']].map(function (o) { return '<button class="btn focusable ' + (S.safe === o[0] ? 'on' : '') + '" data-safe="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' +
         '<div class="row"><span class="lab">📱 Post from phones</span><span>' + esc(postUrl) + '</span></div>' +
         '<div class="row"><span class="lab">🔑 Family code</span><button class="btn focusable" data-action="setup">Change family code</button>' +
@@ -448,7 +455,7 @@
 
   // ---------- clicks ----------
   document.addEventListener('click', function (e) {
-    var el = e.target.closest('[data-action],[data-cal],[data-chore],[data-react],[data-book],[data-chap],[data-go],[data-trans],[data-theme],[data-night],[data-safe]');
+    var el = e.target.closest('[data-action],[data-cal],[data-chore],[data-react],[data-book],[data-chap],[data-go],[data-trans],[data-theme],[data-night],[data-safe],[data-istv]');
     if (!el) return;
     var a = el.getAttribute('data-action');
     if (a === 'stream') return openStream(S.memeIdx % Math.max(1, Math.min(memes().length, 12)));
@@ -472,6 +479,7 @@
     if (el.hasAttribute('data-go')) { var q = el.getAttribute('data-go').split(':'); return S.bibleCtl.go(+q[0], +q[1]); }
     if (el.hasAttribute('data-trans')) { S.trans = el.getAttribute('data-trans'); RD.store.set('trans', S.trans); loadVerse(); return views.length && views[views.length - 1](); }
     if (el.hasAttribute('data-theme')) { S.theme = el.getAttribute('data-theme'); RD.store.set('theme', S.theme); applyTheme(); return views[views.length - 1](); }
+    if (el.hasAttribute('data-istv')) { S.isTV = el.getAttribute('data-istv') === '1'; RD.store.set('isTV', S.isTV); S.memeIdx = 0; renderAll(); return views[views.length - 1](); }
     if (el.hasAttribute('data-safe')) { S.safe = +el.getAttribute('data-safe'); RD.store.set('safe', S.safe); applySafe(); return views[views.length - 1](); }
     if (el.hasAttribute('data-night')) { S.night = !S.night; RD.store.set('night', S.night); return views[views.length - 1](); }
     if (el.hasAttribute('data-cal')) {

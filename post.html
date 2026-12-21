@@ -45,7 +45,7 @@
 <div id="demo"></div>
 <div class="who" id="who"></div>
 <nav class="tabs" id="tabs">
-  <button data-tab="meme" class="on">😂 Meme / photo</button>
+  <button data-tab="meme" class="on">▶️ Memes</button>
   <button data-tab="chore">✅ Chore</button>
   <button data-tab="activity">📌 Plan</button>
   <button data-tab="message">💬 Message</button>
@@ -55,14 +55,15 @@
 </nav>
 
 <section class="card" data-panel="meme">
-  <label>Paste a link (Facebook reel, YouTube, TikTok, Instagram…)</label>
+  <p class="hint" style="margin-top:0"><b style="color:#ff6b6b">▶ Tube Memes</b> (YouTube links) show on the TV and phones.<br><b>📱 Short Memes</b> (photos, phone videos, Facebook and other links) show on phones only.</p>
+  <label>Paste a link (YouTube for the TV, or any other link)</label>
   <input id="memeUrl" type="url" placeholder="https://…">
   <label>…or pick a photo or video from your phone</label>
   <input id="memeFile" type="file" accept="image/*,video/*">
   <img id="memePreview" class="preview" hidden alt="">
   <label>Caption (optional)</label>
   <input id="memeCap" maxlength="200" placeholder="Why is this funny?">
-  <button class="go" id="memeGo">Share to the meme stream</button>
+  <button class="go" id="memeGo">Share meme</button>
   <p class="hint">Tip on Android: add this page to your home screen, then use Share ➜ Recalde's Dashboard from Facebook or your gallery. Videos over 35 MB are too big: share a link instead.</p>
 </section>
 
@@ -112,8 +113,8 @@
 </section>
 
 <div id="toast"></div>
-<script src="config.js?v=6"></script>
-<script src="shared.js?v=6"></script>
-<script src="post.js?v=6"></script>
+<script src="config.js?v=7"></script>
+<script src="shared.js?v=7"></script>
+<script src="post.js?v=7"></script>
 </body>
 </html>

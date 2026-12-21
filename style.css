@@ -207,3 +207,5 @@ body.ov-open .snow, body.ov-open #dim, body.ov-open #app { display: none; }
 body.ov-open { background: #000; }
 body.ov-open #overlay { background: #000; }
 body.ov-open .stream .viewer { background: transparent; }
+
+.yt { width: 1.5em; height: 1.07em; vertical-align: -0.15em; }
