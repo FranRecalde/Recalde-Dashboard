@@ -444,7 +444,7 @@
     if (a === 'bible-today') return openBible(todaysRef());
     if (a === 'settings') return openSettings();
     if (a === 'theme') return openSettings(true);
-    if (a === 'refresh') { toast('Refreshing…'); loadWeather(); loadVerse(); return loadData(); }
+    if (a === 'refresh') { toast('Refreshing…'); setTimeout(function () { location.reload(); }, 300); return; }
     if (a === 'back') return back();
     if (a === 'close') return closeAll();
     if (a === 'next' && S.streamCtl) return S.streamCtl.next();
