@@ -19,6 +19,7 @@
     cals: RD.store.get('cals', null),          // which calendars to show
     trans: RD.store.get('trans', 'web'),
     night: RD.store.get('night', true),
+    safe: RD.store.get('safe', 2.5),
     memeIdx: 0, otd: [], otdIdx: 0, verse: null, weather: null
   };
 
@@ -27,6 +28,7 @@
     if (S.theme !== 'auto') return THEMES.filter(function (t) { return t.id === S.theme; })[0] || THEMES[0];
     var n = Math.floor(Date.now() / 86400000) % 6; return THEMES[n];
   }
+  function applySafe() { var r = document.documentElement.style; r.setProperty('--safe-x', S.safe + 'vw'); r.setProperty('--safe-y', S.safe + 'vh'); }
   function applyTheme() {
     var t = activeTheme();
     document.body.className = document.body.className.replace(/theme-\w+/g, '').trim() + ' theme-' + t.id;
@@ -414,6 +416,7 @@
         '<div class="row"><span class="lab">📅 Calendars</span>' + calendars().map(function (c) { return '<button class="btn focusable ' + (calOn(c.id) ? 'on' : '') + '" data-cal="' + esc(c.id) + '">' + esc(c.label) + (c.error ? ' ⚠️ ' + esc(c.error) : '') + '</button>'; }).join('') + '</div>' +
         '<div class="row"><span class="lab">📖 Bible version</span>' + B.translations.map(function (x) { return '<button class="btn focusable ' + (S.trans === x[0] ? 'on' : '') + '" data-trans="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
         '<div class="row"><span class="lab">🌙 Dim at night</span><button class="btn focusable ' + (S.night ? 'on' : '') + '" data-night="1">22:30 to 06:30 ' + (S.night ? 'ON' : 'OFF') + '</button></div>' +
+        '<div class="row"><span class="lab">📐 Screen edges</span>' + [[0, 'None'], [1.5, 'Small'], [2.5, 'Medium'], [4, 'Large'], [5.5, 'Extra large']].map(function (o) { return '<button class="btn focusable ' + (S.safe === o[0] ? 'on' : '') + '" data-safe="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' +
         '<div class="row"><span class="lab">📱 Post from phones</span><span>' + esc(postUrl) + '</span></div>' +
         '<div class="row"><span class="lab">🔑 Family code</span><button class="btn focusable" data-action="setup">Change family code</button>' +
         (RD.isDemo() ? '<button class="btn focusable" data-action="resetdemo">Reset demo data</button>' : '') + '</div>' +
@@ -436,7 +439,7 @@
 
   // ---------- clicks ----------
   document.addEventListener('click', function (e) {
-    var el = e.target.closest('[data-action],[data-cal],[data-chore],[data-react],[data-book],[data-chap],[data-go],[data-trans],[data-theme],[data-night]');
+    var el = e.target.closest('[data-action],[data-cal],[data-chore],[data-react],[data-book],[data-chap],[data-go],[data-trans],[data-theme],[data-night],[data-safe]');
     if (!el) return;
     var a = el.getAttribute('data-action');
     if (a === 'stream') return openStream(S.memeIdx % Math.max(1, Math.min(memes().length, 12)));
@@ -460,6 +463,7 @@
     if (el.hasAttribute('data-go')) { var q = el.getAttribute('data-go').split(':'); return S.bibleCtl.go(+q[0], +q[1]); }
     if (el.hasAttribute('data-trans')) { S.trans = el.getAttribute('data-trans'); RD.store.set('trans', S.trans); loadVerse(); return views.length && views[views.length - 1](); }
     if (el.hasAttribute('data-theme')) { S.theme = el.getAttribute('data-theme'); RD.store.set('theme', S.theme); applyTheme(); return views[views.length - 1](); }
+    if (el.hasAttribute('data-safe')) { S.safe = +el.getAttribute('data-safe'); RD.store.set('safe', S.safe); applySafe(); return views[views.length - 1](); }
     if (el.hasAttribute('data-night')) { S.night = !S.night; RD.store.set('night', S.night); return views[views.length - 1](); }
     if (el.hasAttribute('data-cal')) {
       var id = el.getAttribute('data-cal'), all = calendars().map(function (c) { return c.id; }), on = S.cals || all.slice();
@@ -533,7 +537,7 @@
   function toast(t) { var el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function () { el.classList.remove('show'); }, 2600); }
 
   // ---------- start ----------
-  applyTheme(); makeSnow(); tick(); renderAll(); renderWeather();
+  applySafe(); applyTheme(); makeSnow(); tick(); renderAll(); renderWeather();
   setInterval(tick, 1000);
   loadData(); loadWeather(); loadVerse(); loadOnThisDay();
   setInterval(loadData, 2 * 60 * 1000);
