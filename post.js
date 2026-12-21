@@ -41,21 +41,103 @@
   function showTab(t) {
     Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === t); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-panel]'), function (p) { p.hidden = p.getAttribute('data-panel') !== t; });
+    if (S.editing && t !== S.editing.type) cancelEdit(true);
     if (t === 'manage') load().then(renderManage);
+    if (t === 'today') load().then(renderToday);
   }
   $('tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) showTab(b.getAttribute('data-tab')); });
 
   // ---------- data ----------
   function load() {
-    return RD.loadAll().then(function (j) { S.members = j.members || S.members; S.items = j.items || []; renderWho(); })
+    return RD.loadAll().then(function (j) { S.members = j.members || S.members; S.items = j.items || []; renderWho(); renderToday(); })
       .catch(function (e) { toast('⚠️ ' + e.message); if (/code/i.test(e.message)) { RD.store.set('code', ''); needCode(); } });
   }
   function busy(btn, on, label) { btn.disabled = on; if (on) { btn.dataset.l = btn.textContent; btn.textContent = label || 'Sending…'; } else btn.textContent = btn.dataset.l || btn.textContent; }
   function add(btn, item, done) {
+    var ed = S.editing;
+    if (ed && ed.type === item.type) {
+      if (item.type === 'message') item.who = ed.who;
+      busy(btn, true, 'Saving…');
+      return RD.send('update', { id: ed.id, item: item }).then(function () { busy(btn, false); toast('✅ Changes saved'); if (done) done(); cancelEdit(); })
+        .catch(function (e) { busy(btn, false); toast('⚠️ Not saved: ' + e.message); });
+    }
     busy(btn, true);
     return RD.send('add', { item: item }).then(function () { busy(btn, false); toast('✅ Posted to the dashboard!'); if (done) done(); })
       .catch(function (e) { busy(btn, false); toast('⚠️ Not posted: ' + e.message); });
   }
+
+  // ---------- edit an existing item ----------
+  var GO = { chore: 'choreGo', activity: 'actGo', message: 'msgGo', dinner: 'dinGo', countdown: 'cdGo' };
+  function setSeg(id, v) {
+    Array.prototype.forEach.call($(id).children, function (x) { x.classList.toggle('on', x.getAttribute('data-v') === String(v)); });
+    if (id === 'choreRepeat') { $('choreDateBox').hidden = v !== 'once'; $('choreDayBox').hidden = v !== 'weekly'; }
+  }
+  function startEdit(it) {
+    if (it.type === 'meme') {
+      var c = prompt('Change the caption:', it.caption || ''); if (c === null) return;
+      RD.send('update', { id: it.id, item: { caption: c.trim() } }).then(function () { it.caption = c.trim(); renderManage(); toast('✅ Caption saved'); })
+        .catch(function (e) { toast('⚠️ ' + e.message); });
+      return;
+    }
+    S.editing = it;
+    if (it.type === 'chore') {
+      setSeg('choreWho', it.member); $('choreText').value = it.text || ''; setSeg('choreRepeat', it.repeat || 'once');
+      if (it.date) $('choreDate').value = it.date; if (it.repeat === 'weekly') $('choreDay').value = String(it.day);
+    } else if (it.type === 'activity') {
+      $('actText').value = it.text || ''; $('actDate').value = it.date || today(); $('actTime').value = it.time || ''; setSeg('actWho', it.who);
+    } else if (it.type === 'message') {
+      $('msgText').value = it.text || ''; $('msgPin').checked = !!it.pinned;
+    } else if (it.type === 'dinner') {
+      $('dinText').value = it.text || ''; $('dinDate').value = it.date || today();
+    } else if (it.type === 'countdown') {
+      $('cdText').value = it.text || ''; $('cdDate').value = it.date || today();
+    }
+    var b = $(GO[it.type]); if (!b.dataset.orig) b.dataset.orig = b.textContent; b.textContent = 'Save changes';
+    $('editWhat').textContent = 'Editing: ' + (it.text || ''); $('editBar').hidden = false;
+    showTab(it.type); window.scrollTo(0, 0);
+  }
+  function cancelEdit(keepTab) {
+    var it = S.editing; if (!it) return; S.editing = null; $('editBar').hidden = true;
+    var b = $(GO[it.type]); if (b.dataset.orig) b.textContent = b.dataset.orig;
+    ({ chore: ['choreText'], activity: ['actText', 'actTime'], message: ['msgText'], dinner: ['dinText'], countdown: ['cdText'] }[it.type] || []).forEach(function (id) { $(id).value = ''; });
+    ['choreDate', 'actDate', 'dinDate', 'cdDate'].forEach(function (id) { $(id).value = today(); }); $('msgPin').checked = false;
+    if (!keepTab) showTab('manage');
+  }
+  $('editCancel').addEventListener('click', function () { cancelEdit(); });
+
+  // ---------- today: tick chores, see plans and tea ----------
+  function renderToday() {
+    if (!$('todayBox')) return;
+    var t = today(), now = new Date(), html = '<h2>' + esc(RD.ukDate(now)) + '</h2>';
+    var chores = S.items.filter(function (i) { return i.type === 'chore' && RD.choreDueOn(i, t); });
+    html += '<h2>✅ Chores</h2>';
+    if (!chores.length) html += '<p class="hint">No chores today. 🎉</p>';
+    var names = S.members.map(function (m) { return m.name; });
+    chores.forEach(function (c) { if (names.indexOf(c.member) < 0) names.push(c.member); });
+    names.forEach(function (n) {
+      var mine = chores.filter(function (c) { return c.member === n; }); if (!mine.length) return;
+      var m = RD.memberOf(S.members, n), done = mine.filter(function (c) { return (c.doneDates || []).indexOf(t) >= 0; }).length;
+      html += '<div class="who-h" style="--c:' + esc(m.color) + '">' + esc(m.emoji + ' ' + m.name) + ' <span class="hint">' + done + '/' + mine.length + '</span></div>';
+      html += mine.map(function (c) {
+        var d = (c.doneDates || []).indexOf(t) >= 0;
+        return '<button class="tick' + (d ? ' done' : '') + '" style="--c:' + esc(m.color) + '" data-tick="' + esc(c.id) + '"><span class="box">' + (d ? '✓' : '') + '</span><span class="t">' + esc(c.text) + '</span></button>';
+      }).join('');
+    });
+    var plans = S.items.filter(function (i) { return i.type === 'activity' && i.date === t; }).sort(function (a, b) { return (a.time || '99').localeCompare(b.time || '99'); });
+    html += '<h2>📌 Plans</h2>' + (plans.length ? plans.map(function (p) { return '<div class="line">' + esc((p.time ? p.time + '  ' : '') + p.text) + ' <span class="s">· ' + esc(p.who || '') + '</span></div>'; }).join('') : '<p class="hint">Nothing planned. Add one in 📌 Plan.</p>');
+    var tea = S.items.filter(function (i) { return i.type === 'dinner' && i.date === t; });
+    html += '<h2>🍲 Tea</h2>' + (tea.length ? tea.map(function (d) { return '<div class="line">' + esc(d.text) + '</div>'; }).join('') : '<p class="hint">Not decided yet. Add it in 🍲 Tea.</p>');
+    html += '<p class="hint" style="margin-top:1rem">Calendar events show on the TV straight from Google Calendar.</p>';
+    $('todayBox').innerHTML = html;
+  }
+  $('todayBox').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tick]'); if (!b) return;
+    var id = b.getAttribute('data-tick'), t = today(), c = S.items.filter(function (i) { return i.id === id; })[0]; if (!c) return;
+    c.doneDates = c.doneDates || []; var ix = c.doneDates.indexOf(t);
+    if (ix >= 0) c.doneDates.splice(ix, 1); else c.doneDates.push(t);
+    renderToday(); if (ix < 0 && navigator.vibrate) navigator.vibrate(30);
+    RD.send('toggleChore', { id: id, date: t }).catch(function (err) { toast('⚠️ Not saved: ' + err.message); load(); });
+  });
 
   // ---------- memes ----------
   $('memeFile').addEventListener('change', function () {
@@ -107,7 +189,7 @@
     add(this, { type: 'countdown', text: text, date: $('cdDate').value }, function () { $('cdText').value = ''; });
   });
 
-  // ---------- manage (delete) ----------
+  // ---------- manage (edit and delete) ----------
   function describe(it) {
     if (it.type === 'chore') return esc(it.member + ': ' + it.text) + '<div class="s">' + esc(it.repeat === 'once' ? it.date : it.repeat) + '</div>';
     if (it.type === 'activity') return esc(it.text) + '<div class="s">' + esc(it.date + ' ' + (it.time || '') + ' · ' + (it.who || '')) + '</div>';
@@ -117,9 +199,11 @@
   }
   function renderManage() {
     var t = segVal('manType'), list = S.items.filter(function (i) { return i.type === t; });
-    $('manList').innerHTML = list.length ? list.map(function (it) { return '<div class="item"><div class="t">' + describe(it) + '</div><button data-del="' + esc(it.id) + '">Delete</button></div>'; }).join('') : '<p class="hint">Nothing here yet.</p>';
+    $('manList').innerHTML = list.length ? list.map(function (it) { return '<div class="item"><div class="t">' + describe(it) + '</div><button class="edit" data-edit="' + esc(it.id) + '">Edit</button><button data-del="' + esc(it.id) + '">Delete</button></div>'; }).join('') : '<p class="hint">Nothing here yet.</p>';
   }
   $('manList').addEventListener('click', function (e) {
+    var ed = e.target.closest('[data-edit]');
+    if (ed) { var it = S.items.filter(function (i) { return i.id === ed.getAttribute('data-edit'); })[0]; if (it) startEdit(it); return; }
     var b = e.target.closest('[data-del]'); if (!b) return;
     if (!confirm('Delete this?')) return;
     var id = b.getAttribute('data-del');
@@ -141,6 +225,7 @@
         });
       });
     }
+    if (url || q.get('share')) showTab('meme');
     if (url || q.get('share')) try { history.replaceState(null, '', location.pathname); } catch (e) { }
   }
 

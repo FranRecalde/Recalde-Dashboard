@@ -1,6 +1,6 @@
 /* Service worker: keeps the app loading if the Wi-Fi blips, and receives
    photos/videos shared from other Android apps (share target). */
-var CACHE = 'rd-v1';
+var CACHE = 'rd-v2';
 var SHELL = ['./', 'index.html', 'post.html', 'style.css', 'config.js', 'shared.js', 'bible.js', 'app.js', 'post.js', 'icon.svg', 'manifest.webmanifest'];
 
 self.addEventListener('install', function (e) {

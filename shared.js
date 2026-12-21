@@ -213,6 +213,9 @@
       } else if (p.action === 'upload') {
         it = { id: 'u' + Date.now().toString(36), type: 'meme', kind: /^video/.test(p.mime) ? 'video' : 'image', url: 'data:' + p.mime + ';base64,' + p.data, caption: p.caption, who: p.who, created: new Date().toISOString(), reactions: {} };
         d.items.push(it);
+      } else if (p.action === 'update') {
+        it = find(p.id);
+        if (it) { if (it.type === 'meme') it.caption = p.item.caption; else { var keep = { id: it.id, type: it.type, created: it.created, doneDates: it.doneDates }; for (var k in it) delete it[k]; for (k in p.item) it[k] = p.item[k]; for (k in keep) if (keep[k] !== undefined) it[k] = keep[k]; } }
       } else if (p.action === 'remove') {
         for (i = 0; i < d.items.length; i++) if (d.items[i].id === p.id) { d.items.splice(i, 1); break; }
       } else if (p.action === 'toggleChore') {
