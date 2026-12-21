@@ -212,3 +212,4 @@ body.ov-open #overlay { background: #000; }
 body.ov-open .stream .viewer { background: transparent; }
 
 .yt { width: 1.5em; height: 1.07em; vertical-align: -0.15em; }
+.stream .del { margin-top: 0.6rem; } .stream .del.sure { background: #c62828 !important; border-color: #ff8a80 !important; color: #fff !important; font-weight: 700; }

@@ -338,6 +338,7 @@
         '<div class="cap">' + esc(m.caption || '') + '</div><div class="meta">' + esc(RD.memberOf(members(), m.who).emoji) + ' Shared by ' + esc(m.who || 'someone') + ' · ' + RD.ago(m.created) + (m.kind === 'link' ? ' · ' + esc(li.site) : '') + '</div>' +
         '<div class="nav"><button class="btn focusable" data-action="prev">⏮ Previous</button><button class="btn primary focusable" data-action="next">Next ⏭</button></div>' +
         '<div class="reacts">' + ['😂', '❤️', '🙏', '👍', '🤯'].map(function (e) { return '<button class="btn focusable" data-react="' + e + '">' + e + ' ' + (r[e] || '') + '</button>'; }).join('') + '</div>' +
+        '<button class="btn focusable del" data-action="delmeme">🗑️ Delete this meme</button>' +
         '<div class="hint">Tip: ⏪ ⏩ or ▶ on the remote also change memes. RETURN goes back.</div></div></div>';
       var fr = ov().querySelector('iframe[data-embed]');
       if (fr) {
@@ -352,6 +353,17 @@
       S.streamCtl = {
         next: function () { idx = (idx + 1) % list.length; render(); },
         prev: function () { idx = (idx - 1 + list.length) % list.length; render('[data-action="prev"]'); },
+        del: function (btn) {
+          if (!btn.classList.contains('sure')) { btn.classList.add('sure'); btn.textContent = '⚠️ Press again to delete'; clearTimeout(S.delT); S.delT = setTimeout(function () { if (btn.isConnected) { btn.classList.remove('sure'); btn.textContent = '🗑️ Delete this meme'; } }, 5000); return; }
+          var id = m.id;
+          S.data.items = S.data.items.filter(function (i) { return i.id !== id; });
+          list.splice(idx, 1);
+          RD.send('remove', { id: id }).then(function () { toast('🗑️ Meme deleted'); }).catch(function (e) { toast('⚠️ Not deleted: ' + e.message); loadData(); });
+          renderMemeTile();
+          if (!list.length) return closeAll();
+          if (idx >= list.length) idx = 0;
+          render('[data-action="delmeme"]');
+        },
         react: function (e) { r[e] = (r[e] || 0) + 1; m.reactions = r; render('[data-react="' + e + '"]'); RD.send('react', { id: m.id, emoji: e }).catch(function () { }); }
       };
     }
@@ -468,6 +480,7 @@
     if (a === 'close') return closeAll();
     if (a === 'next' && S.streamCtl) return S.streamCtl.next();
     if (a === 'prev' && S.streamCtl) return S.streamCtl.prev();
+    if (a === 'delmeme' && S.streamCtl) return S.streamCtl.del(el);
     if (a === 'books') return S.bibleCtl.books();
     if (a === 'messages') return openMessages();
     if (a === 'setup') { views = []; ov().hidden = true; return showSetup(); }
