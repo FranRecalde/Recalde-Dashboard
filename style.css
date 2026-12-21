@@ -163,7 +163,7 @@ button.focusable:focus { transform: scale(1.05); }
 .readtext sup { color: var(--accent); font-size: 0.8rem; margin-right: 0.2rem; font-family: var(--body-font); }
 .readtext:focus { box-shadow: inset 0 0 0 0.2rem var(--focus); outline: none; }
 
-.settings { display: flex; flex-direction: column; gap: 1rem; overflow: hidden; }
+.settings { display: flex; flex-direction: column; gap: 1rem; flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-bottom: 1rem; }
 .settings .row { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
 .settings .row > .lab { width: 12rem; color: #bbb; }
 .setup-box { margin: auto; max-width: 46rem; text-align: center; display: flex; flex-direction: column; gap: 1rem; }
@@ -200,6 +200,9 @@ body.night #dim { opacity: 0.72; }
   .bookgrid { grid-template-columns: repeat(3, 1fr); overflow: auto; }
   .chapgrid { grid-template-columns: repeat(6, 1fr); }
   .readtext { padding: 0.5rem; font-size: 1.2rem; }
+  #overlay { inset: 0; padding: 0.8rem; }
+  #overlay .ov-head h2 { font-size: 1.4rem; }
+  .settings .row > .lab { width: 100%; }
 }
 
 /* While a video overlay is open, remove layers that can hide hardware video on Fire TV */
