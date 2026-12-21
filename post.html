@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Post to Recalde's Dashboard</title>
+<title>Family Dashboard</title>
+<meta name="apple-mobile-web-app-title" content="Family Dashboard">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#173a5c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -37,15 +40,28 @@
   #toast { position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%); background: #000e; padding: 0.7rem 1.2rem; border-radius: 99px; opacity: 0; transition: opacity 0.3s; pointer-events: none; max-width: 90vw; text-align: center; }
   #toast.show { opacity: 1; }
   .demo { background: #e8590c; color: #fff; margin: 0 1rem 0.8rem; padding: 0.5rem 0.8rem; border-radius: 0.7rem; font-size: 0.9rem; }
+  .item .edit { background: #ffffff22; }
+  .editbar { display: flex; align-items: center; gap: 0.5rem; background: #3b5bdb; margin: 0 1rem 0.8rem; padding: 0.55rem 0.8rem; border-radius: 0.7rem; }
+  .editbar span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .editbar button { background: #fff; color: #111; border: 0; border-radius: 0.5rem; padding: 0.35rem 0.7rem; font: inherit; }
+  h2 { font-family: Georgia, serif; font-size: 1.1rem; margin: 0.9rem 0 0.4rem; color: var(--accent); }
+  h2:first-child { margin-top: 0; }
+  .tick { display: flex; align-items: center; gap: 0.7rem; width: 100%; text-align: left; background: #0b1a2a; color: var(--text); border: 1px solid #ffffff22; border-radius: 0.7rem; padding: 0.65rem 0.8rem; margin: 0.3rem 0; font: inherit; }
+  .tick .box { width: 1.5rem; height: 1.5rem; border-radius: 0.4rem; border: 2px solid var(--c, #fff8); display: grid; place-items: center; flex: none; }
+  .tick.done { opacity: 0.6; } .tick.done .t { text-decoration: line-through; }
+  .tick.done .box { background: var(--c, var(--good)); color: #111; }
+  .who-h { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.7rem; font-weight: 700; color: var(--c); }
+  .line { padding: 0.35rem 0; border-bottom: 1px solid #ffffff14; } .line .s { color: var(--muted); font-size: 0.85rem; }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
-<header><h1>📱 Post to the Dashboard</h1><a href="index.html">View dashboard</a></header>
+<header><h1>🏠 Family Dashboard</h1><a href="index.html">View TV screen</a></header>
 <div id="demo"></div>
 <div class="who" id="who"></div>
 <nav class="tabs" id="tabs">
-  <button data-tab="meme" class="on">😂 Meme / photo</button>
+  <button data-tab="today" class="on">📅 Today</button>
+  <button data-tab="meme">😂 Meme / photo</button>
   <button data-tab="chore">✅ Chore</button>
   <button data-tab="activity">📌 Plan</button>
   <button data-tab="message">💬 Message</button>
@@ -54,7 +70,13 @@
   <button data-tab="manage">🛠️ Manage</button>
 </nav>
 
-<section class="card" data-panel="meme">
+<div class="editbar" id="editBar" hidden>✏️ <span id="editWhat">Editing</span><button id="editCancel">Cancel</button></div>
+
+<section class="card" data-panel="today">
+  <div id="todayBox"><p class="hint">Loading…</p></div>
+</section>
+
+<section class="card" data-panel="meme" hidden>
   <label>Paste a link (Facebook reel, YouTube, TikTok, Instagram…)</label>
   <input id="memeUrl" type="url" placeholder="https://…">
   <label>…or pick a photo or video from your phone</label>
@@ -63,7 +85,7 @@
   <label>Caption (optional)</label>
   <input id="memeCap" maxlength="200" placeholder="Why is this funny?">
   <button class="go" id="memeGo">Share to the meme stream</button>
-  <p class="hint">Tip on Android: add this page to your home screen, then use Share ➜ Recalde's Dashboard from Facebook or your gallery. Videos over 35 MB are too big: share a link instead.</p>
+  <p class="hint">Tip on Android: add this page to your home screen, then use Share ➜ Family Dashboard from Facebook or your gallery. Videos over 35 MB are too big: share a link instead.</p>
 </section>
 
 <section class="card" data-panel="chore" hidden>

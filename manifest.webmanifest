@@ -1,7 +1,7 @@
 {
-  "name": "Recalde's Dashboard",
-  "short_name": "Dashboard",
-  "description": "Family dashboard: calendars, chores, memes and more.",
+  "name": "Family Dashboard",
+  "short_name": "Family Dashboard",
+  "description": "Add and change things on the Recalde family TV dashboard: chores, plans, messages, tea, memes.",
   "start_url": "post.html",
   "scope": "./",
   "display": "standalone",
